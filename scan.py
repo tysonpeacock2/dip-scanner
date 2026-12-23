@@ -201,7 +201,7 @@ def main(argv=()) -> int:
     write(DOCS / "log.json", log)
     write(DOCS / "picks.json", {          # small file the Morning Market Brief reads
         "generated_at": data["generated_at"], "status": data["status"], "markets": markets, "warnings": warnings,
-        "counts": counts, "note": "Strong means worth researching, not a recommendation to buy.",
+        "counts": counts, "scanned": len(rows), "note": "Strong means worth researching, not a recommendation to buy.",
         "strong": [{**{k: x.get(k) for k in ("ticker", "name", "sector", "industry", "market", "price", "dd52", "ret63",
                                               "sector_ret63", "cause", "earnings", "new")},
                     "valuation": x["valuation"]["text"], "why": [c["text"] for c in x["checks"]]}
