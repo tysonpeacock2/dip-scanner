@@ -1,5 +1,7 @@
-yfinance>=1.7,<2
-pandas>=2.2
+yfinance>=1.9,<2
+pandas>=2.2,<4
 numpy>=1.26
 lxml>=5
+openpyxl>=3.1
 requests>=2.31
+exchange_calendars>=4.5

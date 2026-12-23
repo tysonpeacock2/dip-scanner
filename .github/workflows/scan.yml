@@ -2,9 +2,13 @@ name: Daily dip scan
 
 on:
   schedule:
-    # 22:30 UTC Mon–Fri = 5:30pm Toronto in winter, 6:30pm in summer — after both exchanges close
-    - cron: "30 22 * * 1-5"
-  workflow_dispatch:   # lets you run it by hand from the Actions tab
+    # GitHub often starts scheduled jobs hours late, so there are four chances
+    # after each weekday close. A run that finds the scan already current stops.
+    - cron: "17 22 * * 1-5"
+    - cron: "43 0 * * 2-6"
+    - cron: "37 4 * * 2-6"
+    - cron: "23 9 * * 2-6"
+  workflow_dispatch:   # run it by hand from the Actions tab
 
 permissions:
   contents: write
@@ -16,29 +20,26 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
-
       - name: Install dependencies
         run: pip install -r requirements.txt
-
       - name: Run scan
-        run: python scan.py
-
+        run: python scan.py ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
       - name: Commit results
         run: |
           git config user.name "dip-scanner-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/ universe_cache.csv
+          git add docs/ data/
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
             git commit -m "Scan $(date -u +%Y-%m-%d)"
+            git pull --rebase
             git push
           fi

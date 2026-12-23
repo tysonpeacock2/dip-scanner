@@ -1,68 +1,88 @@
 # Dip Scanner
 
-Scans every stock in the S&P 500 and TSX 60 after each weekday close and
-flags the ones that look like dips. Results publish to a dashboard on
-GitHub Pages.
+Looks through the S&P 500 and TSX 60 after each weekday close for sound
+businesses whose shares look temporarily cheap, for holding six months to
+several years. Results publish to a dashboard on GitHub Pages.
 
-**Signals, not recommendations.** A rule firing means a price moved, not that
-the stock is a good buy. Check why it fell before acting.
+**Strong means "worth researching", not "buy".** The scanner can't tell you why
+a stock fell. Some days nothing is Strong, and that is a normal result.
 
-## The four rules
+## How a stock is rated
 
-| Rule | Fires when |
+**1. Is it a real dip?** At least 15% below its 52-week high, *and* further
+below than on 80% of days in its own last five years.
+
+**2. Is the business sound?** Four checks:
+
+| Most companies | Banks, insurers and other financials |
 |---|---|
-| 52w | Price is 20%+ below its 52-week high |
-| 5d | Price fell 10%+ over the last 5 trading days |
-| RSI | 14-day RSI is under 30 |
-| 200d | Price is below its 200-day moving average |
+| Profitable now and in at least 3 of the last 4 years | Profitable now and every year |
+| Reliably brings in cash | Return on equity of 9% or more |
+| Debt it can carry | Financial cushion not shrinking |
+| Sales and profit holding up | Sales and profit holding up |
 
-Each stock gets a score of 0–4. The dashboard opens on stocks hitting 3+.
+Utilities, pipelines, telecoms and real estate trusts get more room on debt and
+are judged on operating cash flow.
 
-Flagged stocks get one of three labels:
+**3. Is it cheap for that company?** At least 10% below its own usual valuation.
 
-- **Pullback** — still above its 200-day average, but oversold or down hard
-  this week. A dip inside an uptrend.
-- **Downtrend** — below its 200-day *and* 20%+ off its high. Cheaper, but this
-  is where falling knives live.
-- **Mixed** — anything else that hit two or more rules. Often a sharp drop
-  that just broke below the 200-day.
+**4. Has the price steadied?** No new 20-day low in the last five sessions, and
+above its 10-day average.
 
-To change the thresholds, edit `RULES` at the top of `scan.py`.
+| Rating | Meaning |
+|---|---|
+| **Strong** | Passes everything |
+| **Watch** | A dip with something missing; the dashboard says what |
+| **Avoid** | Losing money, or fails two or more business checks |
 
-## Setup (one time)
+Missing data can never earn a Strong. Thresholds live at the top of `dips/rules.py`.
 
-1. **Create the repo.** On GitHub, create a new **public** repository named
-   `dip-scanner`. Free GitHub Pages needs a public repo. Nothing personal goes
-   in here — only code and public market data.
-2. **Push these files** to the `main` branch.
-3. **Turn on the dashboard.** Repo → Settings → Pages → Source: *Deploy from a
-   branch* → Branch: `main`, folder: `/docs` → Save.
-4. **Run the first scan.** Repo → Actions → *Daily dip scan* → *Run workflow*.
-   Takes 3–5 minutes.
-5. **Open the dashboard** at `https://<your-username>.github.io/dip-scanner/`.
-   Add it to your iPhone home screen from Safari's share menu.
+## Does it work?
 
-After that it runs on its own every weekday at 22:30 UTC (5:30pm Toronto in
-winter, 6:30pm in summer).
+Nobody knows yet, and the dashboard says so.
 
-## If something breaks
+- **Track record:** each new dip is logged the day it appears (`docs/log.json`)
+  and scored against SPY or XIU from then on.
+- **Past prices:** `python backtest.py` tests the price rules only. They did not
+  clearly beat owning every stock equally. The business and valuation checks
+  can't be tested on free data. Don't tune the rules to make this look better.
 
-- **Dashboard shows a "data is N days old" banner.** The scan failed. Open the
-  Actions tab, click the red run, and read the log. Most often Yahoo changed
-  something and `yfinance` needs a newer version.
-- **Dashboard says only a few Canadian stocks were scanned.** Wikipedia's TSX 60
-  page changed layout. The S&P 500 side still works.
-- If the Wikipedia fetch fails entirely, the scanner falls back to
-  `universe_cache.csv` from the last good run.
+## Where the data comes from
+
+- **Stock lists:** daily holdings of the SPY (S&P 500) and XIU (TSX 60) index
+  funds. Wikipedia is a cross-check only and can't add or remove a stock.
+- **Prices and company figures:** Yahoo Finance, through `yfinance`. Yahoo often
+  leaves the newest day out of its daily file, so gaps are filled from the last
+  hourly price, which can differ slightly from the official close.
+- Only fully closed trading days count, with US and Canadian holidays handled
+  separately.
+
+## Schedule
+
+GitHub often starts jobs hours late, so there are four tries after each weekday
+close. Once a scan has the newest close for both countries, later tries stop.
+To run it yourself: Actions → *Daily dip scan* → *Run workflow*.
+
+## If something looks wrong
+
+- **Yellow warning on the dashboard:** it says what is late or missing.
+- **"Data is N days old":** open the Actions tab and read the failed run.
+- **A stock split off part of its business:** Yahoo doesn't always record this,
+  which makes the stock look like a dip. Add it to `data/notes.json` and it
+  can't be rated Strong until the date you give.
 
 ## Files
 
-- `scan.py` — fetches the stock lists and prices, computes the rules, writes results
-- `docs/index.html` — the dashboard
-- `docs/data.json` — today's results (written by the scan)
-- `docs/history/` — one file per day of flagged stocks, used for the NEW badge
-- `.github/workflows/scan.yml` — the daily schedule
-- `tests/test_signals.py` — checks the signal math on synthetic stocks
+| Path | What it does |
+|---|---|
+| `scan.py` | Runs the daily scan |
+| `dips/rules.py` | Every rule and threshold |
+| `dips/universe.py`, `prices.py`, `fundamentals.py` | Stock lists, prices, company figures |
+| `backtest.py` | Tests the price rules on past years; run by hand |
+| `docs/index.html` | The dashboard |
+| `docs/data.json`, `picks.json`, `log.json`, `backtest.json` | What the dashboard and morning brief read |
+| `data/` | Last good stock lists, saved company figures, manual notes |
+| `tests/` | Run with `pytest` |
 
-Prices come from Yahoo Finance through the unofficial `yfinance` library:
-adjusted daily closes, free, and occasionally flaky.
+`docs/history/` holds results from the first version of the scanner and is no
+longer updated. Some of its US prices are a day old.

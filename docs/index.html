@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dip Scanner</title>
 <link rel="icon" href="data:,">
-<meta name="description" content="Daily dip signals across the S&P 500 and TSX 60.">
+<meta name="description" content="Sound businesses in the S&P 500 and TSX 60 that look temporarily cheap.">
 <style>
 :root{
   --bg:#F4F2EC; --panel:#FFFFFF; --ink:#16201F; --muted:#5F6B69; --line:#DDD8CC;
@@ -33,260 +33,159 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);
-  font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
-  font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 64px}
-header h1{margin:0;font-size:1.6rem;letter-spacing:-.02em}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 16px 64px}
+h1{margin:0;font-size:1.6rem;letter-spacing:-.02em}
+h2{margin:0;font-size:1.2rem;letter-spacing:-.01em}
+section{margin-top:32px}
 .sub{color:var(--muted);margin:4px 0 0;font-size:.9rem}
-.stale{margin:16px 0 0;padding:10px 14px;border-radius:10px;background:var(--down-bg);color:var(--down);font-weight:600;font-size:.9rem;display:none}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}
-@media(max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);font:inherit;color:inherit;text-align:left;cursor:pointer}
-.tile:hover{border-color:var(--muted)}
-.tilenote{color:var(--muted);font-size:.78rem;margin:-12px 0 18px}
-.tile b{display:block;font-size:1.6rem;letter-spacing:-.02em;line-height:1.1}
-.tile span{color:var(--muted);font-size:.8rem}
-.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.warn{margin:16px 0 0;padding:10px 14px;border-radius:10px;background:var(--down-bg);color:var(--down);font-size:.9rem}
+.warn p{margin:0}.warn p+p{margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.tk{font-weight:700;font-size:1.08rem}
+.mk{font-size:.72rem;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:6px}
+.new{font-size:.75rem;font-weight:700;color:var(--new);margin-left:6px}
+.nm{color:var(--muted);font-size:.85rem;margin:2px 0 8px}
+.big{font-weight:600}
+ul{margin:8px 0 0;padding:0;list-style:none;font-size:.88rem}
+li{padding-left:20px;position:relative;margin-top:3px}
+li::before{position:absolute;left:0;font-weight:700}
+li.y::before{content:"\2713";color:var(--new)}
+li.n::before{content:"\2715";color:var(--hit)}
+li.q::before{content:"?";color:var(--muted)}
+.note{font-size:.85rem;color:var(--down);margin:8px 0 0}
+.empty{padding:22px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:12px;margin-top:14px}
+button,select,input{font:inherit;font-size:.88rem;color:var(--ink)}
+.more{margin-top:12px;padding:8px 14px;border:1px solid var(--line);border-radius:9px;background:var(--panel);cursor:pointer}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:2px}
-.seg button{font:inherit;font-size:.85rem;border:0;background:transparent;color:var(--muted);padding:6px 10px;border-radius:7px;cursor:pointer}
+.seg button{border:0;background:transparent;color:var(--muted);padding:6px 11px;border-radius:7px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-select,input[type=search]{font:inherit;font-size:.85rem;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink)}
-input[type=search]{flex:1;min-width:140px}
-label.chk{font-size:.85rem;color:var(--muted);display:flex;gap:6px;align-items:center}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--pull);outline-offset:2px}
-.count{color:var(--muted);font-size:.85rem;margin:0 0 8px}
-table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
-th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);font-size:.88rem;white-space:nowrap}
-th{font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;user-select:none}
-th.num,td.num{text-align:right}
-tr:last-child td{border-bottom:0}
-td.name{white-space:normal;max-width:220px}
-td.name small{display:block;color:var(--muted);font-size:.78rem}
-.tk{font-weight:700}
-.mk{font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}
-.newb{font-size:.68rem;font-weight:700;color:var(--new);margin-left:6px;letter-spacing:.04em}
-.hit{color:var(--hit);font-weight:700}
-.pips{display:inline-flex;gap:3px;vertical-align:middle}
-.pip{width:9px;height:9px;border-radius:2px;background:var(--pip-off)}
-.pip.on{background:var(--hit)}
-.lab{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:20px}
-.lab.Pullback{background:var(--pull-bg);color:var(--pull)}
-.lab.Downtrend{background:var(--down-bg);color:var(--down)}
-.lab.Mixed{background:var(--mixed-bg);color:var(--mixed)}
-.cards{display:none}
-@media(max-width:720px){
-  table{display:none}
-  .cards{display:grid;gap:10px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
-  .card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .card .nm{color:var(--muted);font-size:.82rem;margin:2px 0 10px}
-  .card dl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0}
-  .card dt{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-  .card dd{margin:0;font-size:.9rem}
-}
-.empty{padding:30px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:12px}
-footer{margin-top:28px;color:var(--muted);font-size:.82rem;max-width:72ch}
-footer p{margin:0 0 8px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 14px;font-size:.78rem;color:var(--muted)}
-.legend span{display:inline-flex;align-items:center;gap:5px}
+select,input[type=search]{padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+input[type=search]{flex:1;min-width:150px}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--pull);outline-offset:2px}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.list details+details{border-top:1px solid var(--line)}
+summary{display:grid;grid-template-columns:minmax(0,1fr) 82px 78px 62px;gap:10px;align-items:center;padding:10px 14px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .r{text-align:right}
+summary small{display:block;color:var(--muted);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.body{padding:0 14px 14px;font-size:.9rem}
+.lab{font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:20px;justify-self:start}
+.lab.Strong{background:var(--pull-bg);color:var(--pull)}
+.lab.Watch{background:var(--mixed-bg);color:var(--mixed)}
+.lab.Avoid{background:var(--down-bg);color:var(--down)}
+table{border-collapse:collapse;width:100%;margin-top:12px;background:var(--panel);border:1px solid var(--line);font-size:.88rem}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600}
+.muted,footer{color:var(--muted);font-size:.86rem}
+footer{margin-top:36px;max-width:70ch}
+p.muted{max-width:75ch}
+@media(max-width:560px){summary{grid-template-columns:minmax(0,1fr) 66px 62px}summary .price{display:none}th,td{padding:7px 6px;font-size:.82rem}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>Dip Scanner</h1>
-    <p class="sub" id="sub">Loading…</p>
-    <p class="stale" id="stale"></p>
-  </header>
-
-  <section class="tiles" aria-label="Summary">
-    <button class="tile" data-tile="strong"><b id="t-strong">–</b><span>Hit 3–4 rules</span></button>
-    <button class="tile" data-tile="pull"><b id="t-pull">–</b><span>Pullbacks</span></button>
-    <button class="tile" data-tile="down"><b id="t-down">–</b><span>Downtrends</span></button>
-    <button class="tile" data-tile="new"><b id="t-new">–</b><span>New since last scan</span></button>
-  </section>
-  <p class="tilenote">Pullback, Downtrend and New counts include every stock hitting 2+ rules. Tap a tile to filter.</p>
-
-  <div class="controls">
-    <div class="seg" role="group" aria-label="Minimum rules hit" id="seg-score">
-      <button data-v="2">2+ rules</button><button data-v="3">3+</button><button data-v="4">All 4</button>
+<main class="wrap">
+  <header><h1>Dip Scanner</h1><p class="sub" id="sub">Loading…</p><div class="warn" id="warn" role="status" hidden></div></header>
+  <section aria-labelledby="h-strong"><h2 id="h-strong">Strong dips</h2>
+    <p class="sub">Sound business, unusual drop, cheaper than usual, price steadying. Worth researching, not a signal to buy.</p>
+    <div id="strong"></div></section>
+  <section aria-labelledby="h-all"><h2 id="h-all">All dips</h2>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Rating" id="f-rating"><button data-v="">All</button><button data-v="Strong">Strong</button><button data-v="Watch">Watch</button><button data-v="Avoid">Avoid</button></div>
+      <div class="seg" role="group" aria-label="Market" id="f-market"><button data-v="">Both</button><button data-v="US">US</button><button data-v="CA">Canada</button></div>
+      <select id="f-sector" aria-label="Sector"></select>
+      <input type="search" id="q" placeholder="Search any stock" aria-label="Search any stock">
     </div>
-    <div class="seg" role="group" aria-label="Signal type" id="seg-label">
-      <button data-v="all">All</button><button data-v="Pullback">Pullback</button><button data-v="Downtrend">Downtrend</button><button data-v="Mixed">Mixed</button>
-    </div>
-    <div class="seg" role="group" aria-label="Market" id="seg-mkt">
-      <button data-v="all">All</button><button data-v="US">US</button><button data-v="CA">Canada</button>
-    </div>
-    <select id="sector" aria-label="Sector"><option value="">All sectors</option></select>
-    <label class="chk"><input type="checkbox" id="newonly"> New only</label>
-    <input type="search" id="q" placeholder="Search ticker or name" aria-label="Search">
-  </div>
-
-  <div class="legend">
-    <span>Rule pips, left to right:</span>
-    <span><i class="pip on"></i> 52w: 20%+ below 52-week high</span>
-    <span><i class="pip on"></i> 5d: down 10%+ in 5 days</span>
-    <span><i class="pip on"></i> RSI under 30</span>
-    <span><i class="pip on"></i> Below 200-day average</span>
-  </div>
-
-  <p class="count" id="count"></p>
-  <table>
-    <thead><tr>
-      <th data-k="ticker">Stock</th>
-      <th data-k="score">Rules</th>
-      <th data-k="label">Type</th>
-      <th data-k="price" class="num">Price</th>
-      <th data-k="dd52" class="num">Off 52w high</th>
-      <th data-k="ret5" class="num">5 days</th>
-      <th data-k="rsi" class="num">RSI</th>
-      <th data-k="vs200" class="num">vs 200-day</th>
-    </tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
-  <div class="cards" id="cards"></div>
-
+    <p class="muted" id="count"></p><div id="all"></div></section>
+  <section aria-labelledby="h-rec"><h2 id="h-rec">Is it working?</h2><div id="record"></div><div id="past"></div></section>
   <footer>
-    <p><b>Pullback</b>: still above its 200-day average, but oversold or down hard this week — a dip inside an uptrend. <b>Downtrend</b>: below its 200-day and 20%+ off its high — cheaper, but this is where falling knives live. <b>Mixed</b>: everything else that tripped two or more rules.</p>
-    <p>A rule firing tells you a price moved, not why. Check the reason before acting. US listings cost about 1.5% each way to convert at Wealthsimple without a USD account.</p>
-    <p>Signals, not recommendations. Prices from Yahoo Finance via yfinance, adjusted closes, updated each weekday after the close.</p>
+    <p><b>Strong</b>: passes every check. <b>Watch</b>: something is missing; open it to see what. <b>Avoid</b>: avoid for now, because it's losing money or fails two or more business checks.</p>
+    <p>A dip is a stock at least 15% below its 52-week high, and further below than it has been on 80% of days in the last five years.</p>
+    <p>The scanner can't tell you why a stock fell. Always check that first. Stock lists come from the SPY and XIU index funds; prices and company figures from Yahoo Finance.</p>
   </footer>
-</div>
-
+</main>
 <script>
 (function(){
-  const $ = id => document.getElementById(id);
-  const RULE_ORDER = ["dd52","ret5","rsi","below200"];
-  const store = {
-    get(k,d){ try{ const v = localStorage.getItem("dip:"+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
-    set(k,v){ try{ localStorage.setItem("dip:"+k, JSON.stringify(v)); }catch(e){} }
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const pct=(v,d=0)=>v==null?"–":(v>0?"+":"")+(v*100).toFixed(d)+"%";
+  const money=x=>(x.market==="CA"?"C$":"US$")+x.price.toFixed(2);
+  const day=s=>new Date(s+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  const tk=x=>'<span class="tk">'+esc(x.ticker.replace(/\.TO$/,""))+'</span><span class="mk">'+(x.market==="CA"?"TSX":"US")+'</span>'+(x.new?'<span class="new">NEW</span>':"");
+  const f={rating:"",market:"",sector:"",q:""}; let D=null,showAll=false,limit=40;
+
+  const reasons=x=>{
+    const li=(ok,t)=>'<li class="'+(ok===true?"y":ok===false?"n":"q")+'">'+esc(t)+'</li>';
+    return "<ul>"+x.checks.map(c=>li(c.ok,c.text)).join("")+li(x.valuation.ok,x.valuation.text)+
+      li(x.steady,x.steady?"Price has stopped making new lows":"Price hasn't steadied yet")+"</ul>";
   };
-  const state = {
-    min: store.get("min", 3), label: store.get("label","all"), mkt: store.get("mkt","all"),
-    sector: store.get("sector",""), newOnly: store.get("newOnly", false), q: "",
-    sortK: "score", sortDir: -1
+  const extra=x=>{
+    const o=[];
+    if(x.cause==="own")o.push("It fell much more than its sector over 3 months ("+pct(x.ret63)+" vs "+pct(x.sector_ret63)+"). Find out why.");
+    if(x.cause==="sector")o.push("Its whole sector fell too ("+pct(x.sector_ret63)+" over 3 months).");
+    if(x.earnings)o.push((x.earnings_soon?"Reports earnings soon: ":"Next earnings: ")+day(x.earnings)+".");
+    else if(x.rating==="Strong")o.push("Earnings date unknown; check before acting.");
+    return o.length?'<p class="note">'+esc(o.join(" "))+"</p>":"";
   };
-  let DATA = null;
+  const card=x=>'<article class="card"><div class="top"><div>'+tk(x)+'</div><div class="big">'+money(x)+'</div></div><div class="nm">'+esc(x.name)+" · "+esc(x.industry||x.sector)+
+    '</div><div><span class="big">'+pct(x.dd52)+"</span> from its 52-week high</div>"+reasons(x)+extra(x)+"</article>";
 
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const pct = (v, sign=true) => v == null ? "–" : (sign && v > 0 ? "+" : "") + (v*100).toFixed(1) + "%";
-  const money = r => (r.market === "CA" ? "C$" : "US$") + r.price.toFixed(2);
-  const pips = r => '<span class="pips" title="'+esc(r.hits.join(", "))+'">' +
-      RULE_ORDER.map(k => '<i class="pip'+(r.hits.includes(k)?" on":"")+'"></i>').join("") + "</span>";
-  const cell = (r, k, txt) => r.hits.includes(k) ? '<span class="hit">'+txt+'</span>' : txt;
-  const lab = r => r.label ? '<span class="lab '+r.label+'">'+r.label+'</span>' : "";
-  const mk = r => '<span class="mk">'+(r.market === "CA" ? "TSX" : "US")+'</span>';
-  const nw = r => r.new ? '<span class="newb">NEW</span>' : "";
-
-  function seg(id, key, cast){
-    const el = $(id);
-    const paint = () => el.querySelectorAll("button").forEach(b =>
-      b.setAttribute("aria-pressed", String(cast(b.dataset.v) === state[key])));
-    el.addEventListener("click", e => {
-      const b = e.target.closest("button"); if(!b) return;
-      state[key] = cast(b.dataset.v); store.set(key, state[key]); paint(); render();
-    });
-    paint();
+  function strong(){
+    const s=D.rows.filter(x=>x.rating==="Strong"), n=showAll?s.length:6;
+    $("h-strong").textContent=s.length?s.length+" strong "+(s.length===1?"dip":"dips")+" today":"No strong dips today";
+    $("strong").innerHTML=s.length?'<div class="grid">'+s.slice(0,n).map(card).join("")+"</div>"+(s.length>n?'<button class="more" id="more">Show all '+s.length+"</button>":"")
+      :'<div class="empty">Nothing passes every check. That is a normal result, not an error.</div>';
+    const b=$("more"); if(b)b.onclick=()=>{showAll=true;strong();};
   }
-
-  function filtered(){
-    const q = state.q.trim().toLowerCase();
-    const rows = DATA.rows.filter(r =>
-      r.score >= state.min &&
-      (state.label === "all" || r.label === state.label) &&
-      (state.mkt === "all" || r.market === state.mkt) &&
-      (!state.sector || r.sector === state.sector) &&
-      (!state.newOnly || r.new) &&
-      (!q || r.ticker.toLowerCase().includes(q) || r.name.toLowerCase().includes(q)));
-    const k = state.sortK, d = state.sortDir;
-    rows.sort((a,b) => {
-      let x = a[k], y = b[k];
-      if (x == null) return 1; if (y == null) return -1;
-      if (typeof x === "string") return d * x.localeCompare(y);
-      return d * (x - y) || (a.dd52 - b.dd52);
-    });
-    return rows;
+  function all(){
+    const q=f.q.trim().toLowerCase();
+    const r=D.rows.filter(x=>q?x.ticker.toLowerCase().includes(q)||x.name.toLowerCase().includes(q):
+      x.rating&&(!f.rating||x.rating===f.rating)&&(!f.market||x.market===f.market)&&(!f.sector||x.sector===f.sector));
+    $("count").textContent=r.length+(q?(r.length===1?" match":" matches"):" dips")+" · "+(D.universe.US+D.universe.CA)+" stocks scanned"+(D.too_new.length?" · too new to judge: "+D.too_new.map(t=>t.replace(/\.TO$/,"")).join(", "):"");
+    $("all").innerHTML=r.length?'<div class="list">'+r.slice(0,limit).map(x=>"<details><summary><span>"+tk(x)+"<small>"+esc(x.name)+(x.against&&x.against.length?" · "+esc(x.against[0]):"")+
+      '</small></span><span class="r price">'+money(x)+'</span><span class="r">'+pct(x.dd52)+'</span><span class="lab '+x.rating+'">'+(x.rating||"No dip")+"</span></summary><div class='body'>"+
+      (x.checks?reasons(x)+extra(x):"Not far enough below its high to count as a dip.")+"</div></details>").join("")+"</div>"+
+      (r.length>limit?'<button class="more" id="more2">Show all '+r.length+"</button>":""):'<div class="empty">Nothing matches these filters.</div>';
+    const b=$("more2"); if(b)b.onclick=()=>{limit=1e4;all();};
   }
-
-  function render(){
-    if(!DATA) return;
-    const rows = filtered();
-    $("count").textContent = rows.length + " of " + DATA.rows.filter(r => r.score >= 2).length +
-      " flagged stocks shown (" + DATA.universe.scanned + " scanned)";
-    $("rows").innerHTML = rows.map(r =>
-      "<tr><td class='name'><span class='tk'>"+esc(r.ticker.replace(/\.TO$/,""))+"</span>"+mk(r)+nw(r)+
-        "<small>"+esc(r.name)+" · "+esc(r.sector)+"</small></td>"+
-      "<td>"+pips(r)+"</td><td>"+lab(r)+"</td>"+
-      "<td class='num'>"+money(r)+"</td>"+
-      "<td class='num'>"+cell(r,"dd52",pct(r.dd52))+"</td>"+
-      "<td class='num'>"+cell(r,"ret5",pct(r.ret5))+"</td>"+
-      "<td class='num'>"+cell(r,"rsi",r.rsi==null?"–":r.rsi.toFixed(1))+"</td>"+
-      "<td class='num'>"+cell(r,"below200",pct(r.vs200))+"</td></tr>").join("");
-    $("cards").innerHTML = rows.map(r =>
-      "<article class='card'><div class='top'><div><span class='tk'>"+esc(r.ticker.replace(/\.TO$/,""))+"</span>"+mk(r)+nw(r)+"</div>"+
-      "<div>"+pips(r)+" "+lab(r)+"</div></div>"+
-      "<div class='nm'>"+esc(r.name)+" · "+esc(r.sector)+" · "+money(r)+"</div>"+
-      "<dl><div><dt>52w</dt><dd>"+cell(r,"dd52",pct(r.dd52))+"</dd></div>"+
-      "<div><dt>5 days</dt><dd>"+cell(r,"ret5",pct(r.ret5))+"</dd></div>"+
-      "<div><dt>RSI</dt><dd>"+cell(r,"rsi",r.rsi==null?"–":r.rsi.toFixed(1))+"</dd></div>"+
-      "<div><dt>200-day</dt><dd>"+cell(r,"below200",pct(r.vs200))+"</dd></div></dl></article>").join("");
-    if(!rows.length){
-      const msg = "<div class='empty'>Nothing matches these filters today.</div>";
-      $("rows").innerHTML = ""; $("cards").innerHTML = msg;
-      if (window.matchMedia("(min-width:721px)").matches) $("cards").style.display = "block";
-    } else { $("cards").style.display = ""; }
+  function seg(id,k){
+    const el=$(id),paint=()=>el.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===f[k])));
+    el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;f[k]=b.dataset.v;paint();all();}); paint();
   }
-
-  function header(){
-    const asof = new Date(DATA.asof + "T12:00:00");
-    const fmt = asof.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"});
-    const U = DATA.universe;
-    $("sub").textContent = (U.us != null ? U.us + " US + " + U.ca + " TSX stocks" : "S&P 500 + TSX 60") + " · prices as of close " + fmt;
-    const ageDays = (Date.now() - asof.getTime()) / 864e5;
-    if (U.ca != null && U.ca < 50){
-      $("stale").style.display = "block";
-      $("stale").textContent = "Only " + U.ca + " Canadian stocks were scanned — the TSX 60 list may not have loaded.";
-    }
-    if (ageDays > 4.5){
-      $("stale").style.display = "block";
-      $("stale").textContent = "Data is " + Math.floor(ageDays) + " days old — the daily scan may have failed. Check the Actions tab on GitHub.";
-    }
-    const f = DATA.rows.filter(r => r.score >= 2);
-    $("t-strong").textContent = f.filter(r => r.score >= 3).length;
-    $("t-pull").textContent = f.filter(r => r.label === "Pullback").length;
-    $("t-down").textContent = f.filter(r => r.label === "Downtrend").length;
-    $("t-new").textContent = f.filter(r => r.new).length;
-    const sectors = [...new Set(DATA.rows.map(r => r.sector).filter(Boolean))].sort();
-    $("sector").innerHTML = '<option value="">All sectors</option>' +
-      sectors.map(s => '<option'+(s===state.sector?" selected":"")+'>'+esc(s)+'</option>').join("");
+  function record(log){
+    const old=log.filter(e=>e.sessions>=20&&e.ret!=null);
+    const first=log.map(e=>e.date).sort()[0];
+    let h="<p class='muted'>Every new dip is logged the day it appears and scored against its own market, so this record can't be polished later."+(first?" Started "+day(first)+".":"")+"</p>";
+    if(!old.length)h+="<p class='muted'>Too early to judge. The first scores appear after about a month, and it takes a year or more to mean much.</p>";
+    else h+="<table><thead><tr><th>Rating</th><th>Logged</th><th>Average return</th><th>Vs. market</th><th>Beat market</th></tr></thead><tbody>"+["Strong","Watch","Avoid"].map(k=>{
+      const a=old.filter(e=>e.rating===k); if(!a.length)return""; const m=g=>a.reduce((s,e)=>s+g(e),0)/a.length;
+      return"<tr><td>"+k+"</td><td>"+a.length+"</td><td>"+pct(m(e=>e.ret),1)+"</td><td>"+pct(m(e=>e.ret-e.market_ret),1)+"</td><td>"+(100*m(e=>+(e.ret>e.market_ret))).toFixed(0)+"%</td></tr>";}).join("")+"</tbody></table>";
+    $("record").innerHTML=h;
   }
-
-  seg("seg-score","min",Number); seg("seg-label","label",String); seg("seg-mkt","mkt",String);
-  $("sector").addEventListener("change", e => { state.sector = e.target.value; store.set("sector", state.sector); render(); });
-  $("newonly").checked = state.newOnly;
-  $("newonly").addEventListener("change", e => { state.newOnly = e.target.checked; store.set("newOnly", state.newOnly); render(); });
-  $("q").addEventListener("input", e => { state.q = e.target.value; render(); });
-  document.querySelectorAll("th[data-k]").forEach(th => th.addEventListener("click", () => {
-    const k = th.dataset.k;
-    state.sortDir = state.sortK === k ? -state.sortDir : (k === "dd52" || k === "ret5" || k === "rsi" || k === "vs200" ? 1 : -1);
-    state.sortK = k; render();
-  }));
-
-  function setSeg(id, key, v){ state[key] = v; store.set(key, v);
-    document.querySelectorAll("#"+id+" button").forEach(b => b.setAttribute("aria-pressed", String(String(v) === b.dataset.v))); }
-  document.querySelectorAll(".tile").forEach(t => t.addEventListener("click", () => {
-    const k = t.dataset.tile;
-    state.newOnly = k === "new"; $("newonly").checked = state.newOnly; store.set("newOnly", state.newOnly);
-    if (k === "strong"){ setSeg("seg-score","min",3); setSeg("seg-label","label","all"); }
-    if (k === "pull"){ setSeg("seg-score","min",2); setSeg("seg-label","label","Pullback"); }
-    if (k === "down"){ setSeg("seg-score","min",2); setSeg("seg-label","label","Downtrend"); }
-    if (k === "new"){ setSeg("seg-score","min",2); setSeg("seg-label","label","all"); }
-    render();
-  }));
-  fetch("data.json", {cache:"no-store"}).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => { DATA = d; header(); render(); })
-    .catch(() => { $("sub").textContent = "No scan data yet — the first daily run hasn't happened."; });
+  function past(b){
+    const r=b.results,ks=Object.keys(r),names=Object.keys(r[ks[0]]);
+    $("past").innerHTML="<h3 style='font-size:1rem;margin:20px 0 0'>What past prices say</h3><p class='muted'>Average gain or loss against owning all "+b.stocks+" stocks equally, "+b.from.slice(0,4)+" to "+b.to.slice(0,4)+
+      ". On price alone, buying dips hasn't clearly beaten just owning everything. That's why the business and valuation checks exist, but those can't be tested on free data.</p><table><thead><tr><th>Rule</th>"+
+      ks.map(k=>"<th>"+esc(k)+"</th>").join("")+"</tr></thead><tbody>"+names.map(n=>"<tr><td>"+esc(n)+"</td>"+ks.map(k=>"<td>"+(r[k][n]?pct(r[k][n].edge,1):"–")+"</td>").join("")+"</tr>").join("")+
+      "</tbody></table><p class='muted'>This uses today's stock lists, which leave out companies that failed and include ones added because they soared. Treat it as a rough guide.</p>";
+  }
+  const get=u=>fetch(u,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();});
+  get("data.json").then(d=>{
+    D=d; const m=d.markets, same=m.US.asof===m.CA.asof;
+    $("sub").textContent="Closing prices from "+(same?day(m.US.asof):day(m.US.asof)+" (US) and "+day(m.CA.asof)+" (Canada)");
+    const w=[...d.warnings], hours=(Date.now()-new Date(d.generated_at))/36e5;
+    if(hours>108)w.unshift("This data is "+Math.floor(hours/24)+" days old. The daily scan may have stopped; check the Actions tab on GitHub.");
+    if(w.length){$("warn").hidden=false;$("warn").innerHTML=w.map(x=>"<p>"+esc(x)+"</p>").join("");}
+    $("f-sector").innerHTML='<option value="">All sectors</option>'+[...new Set(d.rows.map(x=>x.sector).filter(Boolean))].sort().map(s=>"<option>"+esc(s)+"</option>").join("");
+    seg("f-rating","rating");seg("f-market","market");
+    $("f-sector").onchange=e=>{f.sector=e.target.value;all();}; $("q").oninput=e=>{f.q=e.target.value;all();};
+    strong();all();
+    get("log.json").then(record).catch(()=>{}); get("backtest.json").then(past).catch(()=>{});
+  }).catch(()=>{$("sub").textContent="The latest scan couldn't be loaded. Try refreshing.";});
 })();
 </script>
 </body>

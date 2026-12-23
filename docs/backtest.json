@@ -1,0 +1,95 @@
+{
+ "run_on": "2026-12-23",
+ "stocks": 563,
+ "from": "2019-11-26",
+ "to": "2026-12-22",
+ "results": {
+  "6 months": {
+   "Old scanner's usual flag": {
+    "months": 81,
+    "picks": 10387,
+    "edge": -0.0031,
+    "beat_rate": 0.462,
+    "first_half": 0.0072,
+    "second_half": -0.013,
+    "months_ahead": 0.444
+   },
+   "New dip rule": {
+    "months": 81,
+    "picks": 9480,
+    "edge": -0.0072,
+    "beat_rate": 0.465,
+    "first_half": 0.0123,
+    "second_half": -0.0262,
+    "months_ahead": 0.383
+   },
+   "New dip rule, price steadying": {
+    "months": 79,
+    "picks": 3061,
+    "edge": -0.0142,
+    "beat_rate": 0.463,
+    "first_half": 0.0003,
+    "second_half": -0.0283,
+    "months_ahead": 0.354
+   }
+  },
+  "1 year": {
+   "Old scanner's usual flag": {
+    "months": 75,
+    "picks": 9495,
+    "edge": 0.0058,
+    "beat_rate": 0.447,
+    "first_half": 0.0178,
+    "second_half": -0.0058,
+    "months_ahead": 0.507
+   },
+   "New dip rule": {
+    "months": 75,
+    "picks": 8736,
+    "edge": -0.0282,
+    "beat_rate": 0.437,
+    "first_half": -0.0003,
+    "second_half": -0.0554,
+    "months_ahead": 0.387
+   },
+   "New dip rule, price steadying": {
+    "months": 73,
+    "picks": 2859,
+    "edge": -0.0469,
+    "beat_rate": 0.431,
+    "first_half": -0.016,
+    "second_half": -0.0769,
+    "months_ahead": 0.329
+   }
+  },
+  "2 years": {
+   "Old scanner's usual flag": {
+    "months": 63,
+    "picks": 7902,
+    "edge": 0.1193,
+    "beat_rate": 0.418,
+    "first_half": 0.0831,
+    "second_half": 0.1543,
+    "months_ahead": 0.683
+   },
+   "New dip rule": {
+    "months": 63,
+    "picks": 7441,
+    "edge": 0.0062,
+    "beat_rate": 0.396,
+    "first_half": 0.036,
+    "second_half": -0.0227,
+    "months_ahead": 0.524
+   },
+   "New dip rule, price steadying": {
+    "months": 61,
+    "picks": 2348,
+    "edge": -0.058,
+    "beat_rate": 0.412,
+    "first_half": -0.0306,
+    "second_half": -0.0845,
+    "months_ahead": 0.443
+   }
+  }
+ }
+}
