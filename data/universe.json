@@ -1,6 +1,6 @@
 {
 "CA": {
-"date": "2026-12-24",
+"date": "2026-12-28",
 "list": {
 "ABX.TO": "Barrick Mining",
 "AEM.TO": "Agnico Eagle Mines",
@@ -65,7 +65,7 @@
 }
 },
 "US": {
-"date": "2026-12-24",
+"date": "2026-12-28",
 "list": {
 "A": "Agilent Technologies Inc",
 "AAPL": "Apple Inc",
@@ -256,7 +256,7 @@
 "FITB": "Fifth Third Bancorp",
 "FIX": "Comfort Systems Usa Inc",
 "FLEX": "Flex Ltd",
-"FOX": "Fox Corp   Class B",
+"FOX": "Fox Corp Class B",
 "FOXA": "Fox Corp   Class A",
 "FRT": "Federal Realty Invs Trust",
 "FSLR": "First Solar Inc",
@@ -405,7 +405,7 @@
 "NUE": "Nucor Corp",
 "NVDA": "Nvidia Corp",
 "NVR": "Nvr Inc",
-"NWS": "News Corp   Class B",
+"NWS": "News Corp  Class B",
 "NWSA": "News Corp   Class A",
 "NXPI": "Nxp Semiconductors Nv",
 "O": "Realty Income Corp",
