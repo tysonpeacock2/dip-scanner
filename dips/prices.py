@@ -23,15 +23,21 @@ def sessions(market: str, now: pd.Timestamp, n: int = 10) -> list[pd.Timestamp]:
 def _download(tickers, chunk=100, **kw) -> dict[str, pd.DataFrame]:
     import yfinance as yf
     out = {}
-    for i in range(0, len(tickers), chunk):
-        df = yf.download(tickers[i:i + chunk], auto_adjust=False, group_by="ticker",
-                         threads=True, progress=False, **kw)
+
+    def fetch(names, threads):
+        df = yf.download(names, auto_adjust=False, group_by="ticker", threads=threads, progress=False, **kw)
         if df is None or df.empty:
-            continue
+            return
         for t in set(df.columns.get_level_values(0)):
             d = df[t].dropna(subset=["Close"])
             if len(d):
                 out[t] = d
+
+    for i in range(0, len(tickers), chunk):
+        fetch(tickers[i:i + chunk], True)
+    lost = [t for t in tickers if t not in out]
+    if lost and len(lost) <= 25:            # a few dropped by a passing error; one at a time is safest
+        fetch(lost, False)
     return out
 
 

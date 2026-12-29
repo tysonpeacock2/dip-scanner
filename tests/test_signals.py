@@ -226,3 +226,17 @@ def test_hand_built_scan_end_to_end():
     rows = scan.build(uni, {"frames": {"A": fr}, "fx": None}, meta, {"A": {"fetched": END, "currency": "USD", "f": company()}},
                       {}, pd.Timestamp(END).date(), note)
     assert rows[0]["rating"] == "Watch" and "Split off B" in rows[0]["against"]
+
+
+def test_a_stock_dropped_by_a_passing_error_is_tried_again(monkeypatch):
+    import yfinance as yf
+    calls = []
+
+    def download(names, **kw):
+        calls.append(list(names))
+        got = [t for t in names if t != "DE" or len(calls) > 1]
+        day = pd.DatetimeIndex(["2026-12-28"])
+        return pd.concat({t: pd.DataFrame({"Close": [1.0], "Adj Close": [1.0]}, index=day) for t in got}, axis=1)
+
+    monkeypatch.setattr(yf, "download", download)
+    assert set(prices._download(["AAPL", "DE"])) == {"AAPL", "DE"} and calls[1] == ["DE"]
