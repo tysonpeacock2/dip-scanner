@@ -91,7 +91,7 @@ p.muted{max-width:75ch}
 <main class="wrap">
   <header><h1>Dip Scanner</h1><p class="sub" id="sub">Loading…</p><div class="warn" id="warn" role="status" hidden></div></header>
   <section aria-labelledby="h-strong"><h2 id="h-strong">Strong dips</h2>
-    <p class="sub">Sound business, unusual drop, cheaper than usual, price steadying. Worth researching, not a signal to buy.</p>
+    <p class="sub">Sound business, unusual drop, cheaper than usual. Cheapest against its own past comes first. Worth researching, not a signal to buy.</p>
     <div id="strong"></div></section>
   <section aria-labelledby="h-all"><h2 id="h-all">All dips</h2>
     <div class="controls">
@@ -121,7 +121,7 @@ p.muted{max-width:75ch}
   const reasons=x=>{
     const li=(ok,t)=>'<li class="'+(ok===true?"y":ok===false?"n":"q")+'">'+esc(t)+'</li>';
     return "<ul>"+x.checks.map(c=>li(c.ok,c.text)).join("")+li(x.valuation.ok,x.valuation.text)+
-      li(x.steady,x.steady?"Price has stopped making new lows":"Price hasn't steadied yet")+"</ul>";
+      li(x.steady||null,x.steady?"Price has stopped making new lows":"Price is still unsettled (doesn't affect the rating)")+"</ul>";
   };
   const extra=x=>{
     const o=[];

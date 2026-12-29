@@ -116,10 +116,25 @@ def test_only_a_complete_clean_picture_is_strong():
     good, val = rules.business_checks(company(), "standard"), {"ok": True}
     steady, falling = rules.price_signals(slump(rebound=0.05)), rules.price_signals(slump())
     assert rules.rate(steady, good, val) == "Strong"
-    assert rules.rate(falling, good, val) == "Watch"
+    assert not falling["steady"] and rules.rate(falling, good, val) == "Strong"      # steadying is shown, not scored
     assert rules.rate(steady, good, {"ok": None}) == "Watch"
     assert rules.rate(steady, rules.business_checks({}, "standard"), val) == "Watch"      # no data is never Strong
     assert rules.rate(steady, [{**good[0], "ok": False}] + good[1:], val) == "Avoid"
+
+
+def test_new_means_first_time_strong_not_back_again():
+    day = lambda d: {"US": {"asof": d}, "CA": {"asof": "2026-12-24"}}
+    rows = [{"ticker": t, "rating": "Strong", "market": m} for t, m in (("BACK", "US"), ("FIRST", "US"), ("CAN.TO", "CA"))]
+    log = [{"ticker": "BACK", "rating": "Strong", "market": "US", "date": "2026-12-22"},
+           {"ticker": "FIRST", "rating": "Strong", "market": "US", "date": "2026-12-28"},
+           {"ticker": "CAN.TO", "rating": "Strong", "market": "CA", "date": "2026-12-24"}]
+    new = lambda: [x["ticker"] for x in rows if x["new"]]
+    scan.mark_new(rows, log, {"version": scan.VERSION, "markets": day("2026-12-24"), "rows": []}, day("2026-12-28"))
+    assert new() == ["FIRST"]                       # Canada was closed, so its stock isn't new a second time
+    scan.mark_new(rows, log, {"version": scan.VERSION - 1, "markets": day("2026-12-24"), "rows": []}, day("2026-12-28"))
+    assert new() == []
+    scan.mark_new(rows, log, {"version": scan.VERSION, "markets": day("2026-12-28"), "rows": [{"ticker": "FIRST", "new": True}]}, day("2026-12-28"))
+    assert new() == ["FIRST"]
 
 
 def test_spin_offs_are_told_apart_from_ordinary_splits():

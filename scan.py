@@ -18,7 +18,7 @@ from dips import fundamentals, prices, rules, universe
 
 ROOT = Path(__file__).resolve().parent
 DOCS, DATA = ROOT / "docs", ROOT / "data"
-VERSION = 2
+VERSION = 3                # raise when the rating rules change
 LOG_GAP_DAYS = 90          # a stock is logged again only after this long off the list
 ORDER = {"Strong": 0, "Watch": 1, "Avoid": 2, "": 3}
 
@@ -57,8 +57,6 @@ def warnings_for(row: dict, val: dict) -> list[str]:
     out = [c["text"] for c in row["checks"] if c["ok"] is not True]
     if val["ok"] is not True:
         out.append(val["text"])
-    if not row["steady"]:
-        out.append("Price hasn't steadied yet")
     return out
 
 
@@ -127,7 +125,7 @@ def update_log(log: list, rows: list, frames: dict, markets: dict) -> list:
             e["last_seen"] = max(day, e["last_seen"])
         else:
             log.append({"ticker": x["ticker"], "name": x["name"], "market": x["market"], "rating": x["rating"],
-                        "date": day, "price": x["price"], "last_seen": day})
+                        "date": day, "price": x["price"], "last_seen": day, "rules": VERSION})
     for e in log:
         own, bench = frames.get(e["ticker"]), frames.get(prices.BENCH[e["market"]])
         if own is None or bench is None:
@@ -137,6 +135,24 @@ def update_log(log: list, rows: list, frames: dict, markets: dict) -> list:
             e["ret"], e["market_ret"] = r(a.iloc[-1] / a.iloc[0] - 1), r(b.iloc[-1] / b.iloc[0] - 1)
             e["sessions"] = len(a) - 1
     return log
+
+
+def mark_new(rows: list, log: list, old: dict, markets: dict) -> None:
+    """New means first logged as Strong today, so a stock that slips off and back isn't new again.
+
+    Nothing is new on the first scan after a rule change: the rules moved, not the stock.
+    """
+    strong = [x for x in rows if x["rating"] == "Strong"]
+    if old.get("version") != VERSION:
+        fresh = set()
+    elif old.get("markets") == markets:                      # same session scanned again
+        fresh = {x["ticker"] for x in old["rows"] if x.get("new")}
+    else:
+        moved = {m for m in markets if markets[m]["asof"] != old["markets"][m]["asof"]}
+        fresh = {e["ticker"] for e in log if e["rating"] == "Strong" and e["market"] in moved
+                 and e["date"] == markets[e["market"]]["asof"]}
+    for x in strong:
+        x["new"] = x["ticker"] in fresh
 
 
 def main(argv=()) -> int:
@@ -181,14 +197,8 @@ def main(argv=()) -> int:
              if x.get("earnings") and x["earnings"] >= today.isoformat()}
     rows = build(uni, px, meta, funds, {**known, **fundamentals.next_earnings(worth, today)}, today, notes)
 
-    before = {x["ticker"] for x in old.get("rows", []) if x.get("rating") == "Strong"} if old.get("version") == VERSION else None
-    same_day = old.get("markets", {}) == markets
-    was_new = {x["ticker"] for x in old.get("rows", []) if x.get("new")}
-    for x in rows:
-        if x["rating"] == "Strong":
-            x["new"] = x["ticker"] in was_new if same_day else before is not None and x["ticker"] not in before
-
     log = update_log(read(DOCS / "log.json", []), rows, px["frames"], markets)
+    mark_new(rows, log, old, markets)
     counts = {k: sum(x["rating"] == k for x in rows) for k in ("Strong", "Watch", "Avoid")}
     data = {
         "version": VERSION, "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),

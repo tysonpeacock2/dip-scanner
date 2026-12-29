@@ -26,8 +26,9 @@ are judged on operating cash flow.
 
 **3. Is it cheap for that company?** At least 10% below its own usual valuation.
 
-**4. Has the price steadied?** No new 20-day low in the last five sessions, and
-above its 10-day average.
+The dashboard also shows whether the price has steadied, but that doesn't affect
+the rating. It did at first; it changed the Strong list too much from day to day,
+and it did worse than the plain dip rule on past prices.
 
 | Rating | Meaning |
 |---|---|
@@ -67,9 +68,10 @@ To run it yourself: Actions → *Daily dip scan* → *Run workflow*.
 
 - **Yellow warning on the dashboard:** it says what is late or missing.
 - **"Data is N days old":** open the Actions tab and read the failed run.
-- **A stock split off part of its business:** Yahoo doesn't always record this,
-  which makes the stock look like a dip. Add it to `data/notes.json` and it
-  can't be rated Strong until the date you give.
+- **The numbers can't be trusted for a stock:** for example, it split off part of
+  its business and Yahoo missed it, or it reported problems with its own financial
+  controls. Add it to `data/notes.json` and it can't be rated Strong until the
+  date you give.
 
 ## Files
 

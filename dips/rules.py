@@ -256,13 +256,17 @@ def spun_off(splits, today: str, days: int = 550) -> str | None:
 
 # ---------------------------------------------------------------- rating --
 def rate(sig: dict, checks: list[dict], val: dict) -> str:
-    """Strong, Watch or Avoid. Missing data can never earn a Strong."""
+    """Strong, Watch or Avoid. Missing data can never earn a Strong.
+
+    Whether the price has steadied is shown but doesn't count: it flips within
+    days, which says little about a holding meant to last years.
+    """
     if not is_dip(sig):
         return ""
     fails = [c for c in checks if c["ok"] is False]
     if len(fails) >= 2 or any(c["key"] == "profit" for c in fails):
         return "Avoid"
-    if len(checks) == 4 and all(c["ok"] is True for c in checks) and val["ok"] is True and sig["steady"]:
+    if len(checks) == 4 and all(c["ok"] is True for c in checks) and val["ok"] is True:
         return "Strong"
     return "Watch"
 
